@@ -4,15 +4,6 @@ This file provides guidance to Claude when working with the `github.com/patdeg/c
 
 ## Blue Fermion Prime Objectives
 
-<<<<<<< Updated upstream
-**THIS IS A PUBLIC REPOSITORY.** Never commit:
-- API keys, tokens, or secrets (use environment variables).
-- Email addresses (except `example.com`).
-- Personal information or PII.
-- Credentials of any kind.
-- Customer data or real user information.
-- Internal URLs or sensitive endpoints.
-=======
 This repository is part of the Blue Fermion ecosystem. The following universal prime objectives apply:
 
 | # | Objective | Rationale |
@@ -36,15 +27,14 @@ Log PII with Info/Warn/Error       Use Debug() for sensitive data
 
 ## Critical Security Notice
 
-**This is a public repository** - Never commit:
-- API keys, tokens, or secrets (use environment variables)
-- Email addresses (except example.com)
-- Personal information or PII
-- Credentials of any kind
-- Customer data or real user information
-- Internal URLs or endpoints
-- Sensitive business logic
->>>>>>> Stashed changes
+**THIS IS A PUBLIC REPOSITORY.** Never commit:
+- API keys, tokens, or secrets (use environment variables).
+- Email addresses (except `example.com`).
+- Personal information or PII.
+- Credentials of any kind.
+- Customer data or real user information.
+- Internal URLs, host names or sensitive endpoints.
+- Sensitive business logic.
 
 Always use environment variables for configuration, example domains (`example.com`), and generic placeholders for sensitive data.
 
@@ -116,17 +106,6 @@ cd examples/basic-usage && go run main.go
 cd examples/appengine && go run main.go
 ```
 
-## Development Guidelines
-
-<<<<<<< Updated upstream
-### Adding New Packages
-1.  Create a descriptive, singular, lowercase package name.
-2.  Add a `doc.go` file with package documentation.
-3.  Define interfaces before implementations.
-4.  Provide both cloud and local/mock implementations.
-5.  Add comprehensive, table-driven tests.
-6.  Document all exported functions.
-=======
 ## Blue Fermion Brand Reference
 
 This repository is part of **Blue Fermion Labs** (bluefermionlabs.com). For complete brand guidelines, visual identity standards, and product portfolio information, refer to the Blue Fermion Brand Guidelines document.
@@ -137,12 +116,19 @@ This repository is part of **Blue Fermion Labs** (bluefermionlabs.com). For comp
 - **Accessible**: Complex made understandable
 
 **Technical Standards:**
-- Backend: Go 1.22+
+- Backend: Go 1.24+ (see `go.mod`)
 - Platform: Google Cloud (App Engine, Cloud Run)
 - Testing: 80%+ coverage target
 
-## Contributing
->>>>>>> Stashed changes
+## Development Guidelines
+
+### Adding New Packages
+1.  Create a descriptive, singular, lowercase package name.
+2.  Add a `doc.go` file with package documentation.
+3.  Define interfaces before implementations.
+4.  Provide both cloud and local/mock implementations.
+5.  Add comprehensive, table-driven tests.
+6.  Document all exported functions.
 
 ### Code Style
 ```go
