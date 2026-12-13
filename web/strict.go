@@ -111,7 +111,12 @@ func StrictHeaders(cfg StrictHeadersConfig) func(http.Handler) http.Handler {
 					h.Set("X-Robots-Tag", "noindex, nofollow")
 				}
 			}
-			next.ServeHTTP(&strictWriter{ResponseWriter: w, apply: apply}, r)
+			sw := &strictWriter{ResponseWriter: w, apply: apply}
+			next.ServeHTTP(sw, r)
+			if !sw.done { // the handler wrote nothing: net/http sends 200 after this
+				sw.done = true
+				apply(w.Header())
+			}
 		})
 	}
 }

@@ -55,3 +55,12 @@ func TestStrictHeadersFlush(t *testing.T) {
 		t.Fatal("flush lost the headers")
 	}
 }
+
+func TestStrictHeadersEmptyHandler(t *testing.T) {
+	h := StrictHeaders(StrictHeadersConfig{})(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest("GET", "/", nil))
+	if rec.Header().Get("Content-Security-Policy") != StrictCSP || rec.Header().Get("Cache-Control") != "no-store" {
+		t.Fatalf("headers missing when the handler writes nothing: %v", rec.Header())
+	}
+}
