@@ -129,3 +129,60 @@ func TestVerify(t *testing.T) {
 		}
 	}
 }
+
+func TestCanonicalAllIntegerTypes(t *testing.T) {
+	vals := []any{int(-1), int8(-1), int16(-1), int32(-1), int64(-1), uint(1), uint8(1), uint16(1), uint32(1), uint64(1)}
+	got, err := Canonical(vals)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != "[-1,-1,-1,-1,-1,1,1,1,1,1]" {
+		t.Fatal(string(got))
+	}
+	var nilBig *big.Int
+	if got, err := Canonical(nilBig); err != nil || string(got) != "null" {
+		t.Fatalf("nil *big.Int: %q %v", got, err)
+	}
+}
+
+func TestDecodeJSONRejectsTrailingData(t *testing.T) {
+	for _, in := range []string{`{} {}`, `1 2`, `{"a":1}x`, ``} {
+		if _, err := DecodeJSON([]byte(in)); err == nil {
+			t.Errorf("%q accepted", in)
+		}
+	}
+}
+
+// FuzzCanonical checks that DecodeJSON and Canonical never panic, that
+// canonical output is valid JSON and that canonicalization is idempotent.
+func FuzzCanonical(f *testing.F) {
+	for _, s := range []string{
+		`{"b":1,"a":[true,false,null],"c":{"z":"é","y":"\n"}}`,
+		`[1,-0,123456789012345678901234567890]`,
+		`" <>&\u007f"`,
+		`{"x":1.5}`, `1e3`, `{"a":1,"a":2}`, `[`, `"\ud800"`,
+	} {
+		f.Add([]byte(s))
+	}
+	f.Fuzz(func(t *testing.T, data []byte) {
+		v, err := DecodeJSON(data)
+		if err != nil {
+			return
+		}
+		c, err := Canonical(v)
+		if err != nil {
+			return
+		}
+		if !json.Valid(c) {
+			t.Fatalf("invalid JSON %q from %q", c, data)
+		}
+		v2, err := DecodeJSON(c)
+		if err != nil {
+			t.Fatalf("re-decode %q: %v", c, err)
+		}
+		c2, err := Canonical(v2)
+		if err != nil || string(c2) != string(c) {
+			t.Fatalf("not idempotent: %q -> %q (%v)", c, c2, err)
+		}
+	})
+}

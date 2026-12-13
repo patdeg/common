@@ -83,3 +83,17 @@ func TestServe(t *testing.T) {
 		t.Fatal("unknown file served")
 	}
 }
+
+func TestBuildValidatesInput(t *testing.T) {
+	for _, p := range []string{"", "static/", "/static"} {
+		if _, err := Build(testFS(), p, types, nil); err == nil {
+			t.Errorf("prefix %q accepted", p)
+		}
+	}
+	if _, err := Build(testFS(), "/static/", map[string]string{"absent.js": "text/javascript"}, nil); err == nil {
+		t.Fatal("missing file accepted")
+	}
+	if _, err := Build(testFS(), "/static/", types, []string{"app.css", "app.css"}); err != nil {
+		t.Fatalf("duplicate rewrite entry: %v", err)
+	}
+}

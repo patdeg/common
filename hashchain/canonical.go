@@ -25,8 +25,8 @@ import (
 var ErrFloat = errors.New("hashchain: floats are not allowed")
 
 // Canonical returns the canonical JSON bytes of v. Accepted values: nil,
-// bool, string, int, int32, int64, uint32, uint64, json.Number (integer
-// text only), *big.Int, map[string]any, []any, map[string]string and
+// bool, string, every Go integer type (int, int8 ... uint64), json.Number
+// (integer text only), *big.Int, map[string]any, []any, map[string]string and
 // []string. Values decoded with a json.Decoder that has UseNumber set
 // are accepted as they are.
 func Canonical(v any) ([]byte, error) {
@@ -65,18 +65,14 @@ func writeValue(buf *bytes.Buffer, v any) error {
 		}
 	case string:
 		writeString(buf, x)
-	case int:
-		fmt.Fprintf(buf, "%d", x)
-	case int32:
-		fmt.Fprintf(buf, "%d", x)
-	case int64:
-		fmt.Fprintf(buf, "%d", x)
-	case uint32:
-		fmt.Fprintf(buf, "%d", x)
-	case uint64:
+	case int, int8, int16, int32, int64, uint, uint8, uint16, uint32, uint64:
 		fmt.Fprintf(buf, "%d", x)
 	case *big.Int:
-		buf.WriteString(x.String())
+		if x == nil {
+			buf.WriteString("null")
+		} else {
+			buf.WriteString(x.String())
+		}
 	case json.Number:
 		s := string(x)
 		if strings.ContainsAny(s, ".eE") {

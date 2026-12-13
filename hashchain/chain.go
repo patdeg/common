@@ -51,7 +51,7 @@ type Head struct {
 	Hash string
 }
 
-// Result of a verification. The failure reasons are stable strings:
+// Result is the outcome of a verification. The failure reasons are stable strings:
 // "sequence gap", "prev_hash mismatch", "unreadable event", "wrong chain",
 // "hash mismatch", "head missing", "head does not match".
 type Result struct {

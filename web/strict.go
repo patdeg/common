@@ -76,6 +76,11 @@ func (s *strictWriter) Unwrap() http.ResponseWriter { return s.ResponseWriter }
 
 // StrictHeaders returns middleware that sets the strict header set on every
 // response, including errors written by later middleware.
+//
+// The wrapped ResponseWriter implements http.Flusher and Unwrap, so
+// http.NewResponseController reaches the server's writer (Hijack, write
+// deadlines). It does not expose http.Hijacker through a type assertion;
+// WebSocket libraries must use http.ResponseController.
 func StrictHeaders(cfg StrictHeadersConfig) func(http.Handler) http.Handler {
 	fixed := map[string]string{
 		"Content-Security-Policy":      orDefault(cfg.CSP, StrictCSP),

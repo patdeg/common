@@ -12,11 +12,17 @@
 // first, and their own version is the hash of the rewritten bytes. They
 // are processed in the order given, so a rewritten file may name one
 // rewritten before it.
+//
+// File names are flat: a reference is <prefix> followed by letters,
+// digits, '.', '_' or '-', so a name with a '/' can be served but is
+// never found in a rewritten file. Sources must name files without a
+// "?v=" query; the version is added here.
 package staticver
 
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io/fs"
 	"net/http"
@@ -44,11 +50,15 @@ func Version(body []byte) string {
 }
 
 // Build reads every file of types (name -> Content-Type) from fsys.
-// prefix is the URL path the files are served under, such as "/static/".
+// prefix is the URL path the files are served under, such as "/static/";
+// it must start and end with '/'.
 // rewrite lists the files whose references are rewritten, in order; a name
 // in rewrite that is not in types is skipped. A reference to a file that is
 // not served (or not yet versioned) is an error.
 func Build(fsys fs.FS, prefix string, types map[string]string, rewrite []string) (*Set, error) {
+	if len(prefix) < 1 || prefix[0] != '/' || prefix[len(prefix)-1] != '/' {
+		return nil, errors.New("staticver: prefix must start and end with '/'")
+	}
 	s := &Set{prefix: prefix, bodies: map[string][]byte{}, versions: map[string]string{}, types: map[string]string{}}
 	isRewrite := map[string]bool{}
 	for _, n := range rewrite {
